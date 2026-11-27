@@ -105,22 +105,31 @@ class _AddEditMoodScreenState extends State<AddEditMoodScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryPurple = Color(0xFF4F3CC9);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF12131A) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF1C1E29) : Colors.white;
+    final borderColor =
+        isDark ? const Color(0xFF2B2E3D) : const Color(0xFFE2E5EC);
+    final textPrimary = isDark ? Colors.white : Colors.black87;
+    final textSecondary = isDark ? Colors.white70 : Colors.black54;
+    final hintColor = isDark ? Colors.white38 : Colors.black38;
+    final primaryPurple =
+        isDark ? const Color(0xFF7B68EE) : const Color(0xFF4F3CC9);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: bgColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new, color: textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
         title: Text(
           _isEditing ? 'Edit Mood' : 'Tambah Mood',
-          style: const TextStyle(
-            color: Colors.black87,
+          style: TextStyle(
+            color: textPrimary,
             fontSize: 17,
             fontWeight: FontWeight.w700,
           ),
@@ -135,12 +144,12 @@ class _AddEditMoodScreenState extends State<AddEditMoodScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Tanggal',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -148,44 +157,48 @@ class _AddEditMoodScreenState extends State<AddEditMoodScreen> {
                       onTap: _pickDate,
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 14,
+                        ),
                         decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFE2E5EC)),
+                          color: cardBg,
+                          border: Border.all(color: borderColor),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.calendar_today_outlined,
                               size: 18,
-                              color: Colors.black54,
+                              color: textSecondary,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 _formatDateLabel(_selectedDateTime),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
-                                  color: Colors.black87,
+                                  color: textPrimary,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.keyboard_arrow_down,
-                              color: Colors.black54,
+                              color: textSecondary,
                             ),
                           ],
                         ),
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const Text(
+                    Text(
                       'Bagaimana perasaanmu?',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: textPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -193,7 +206,8 @@ class _AddEditMoodScreenState extends State<AddEditMoodScreen> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: MoodType.values.length,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 3,
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
@@ -210,13 +224,11 @@ class _AddEditMoodScreenState extends State<AddEditMoodScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? moodColor.withValues(alpha: 0.16)
-                                  : Colors.white,
+                                  ? moodColor.withValues(alpha: 0.2)
+                                  : cardBg,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: isSelected
-                                    ? moodColor
-                                    : const Color(0xFFE2E5EC),
+                                color: isSelected ? moodColor : borderColor,
                                 width: isSelected ? 2 : 1,
                               ),
                             ),
@@ -232,7 +244,7 @@ class _AddEditMoodScreenState extends State<AddEditMoodScreen> {
                                   ),
                                   child: Icon(
                                     MoodStyle.iconFor(mood),
-                                    color: Colors.white,
+                                    color: const Color(0xFF1F2328),
                                     size: 22,
                                   ),
                                 ),
@@ -244,7 +256,7 @@ class _AddEditMoodScreenState extends State<AddEditMoodScreen> {
                                     fontWeight: isSelected
                                         ? FontWeight.w700
                                         : FontWeight.w500,
-                                    color: Colors.black87,
+                                    color: textPrimary,
                                   ),
                                 ),
                               ],
@@ -254,32 +266,35 @@ class _AddEditMoodScreenState extends State<AddEditMoodScreen> {
                       },
                     ),
                     const SizedBox(height: 24),
-                    const Text(
+                    Text(
                       'Catatan (opsional)',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _noteController,
                       maxLines: 4,
+                      style: TextStyle(color: textPrimary),
                       decoration: InputDecoration(
+                        filled: true,
+                        fillColor: cardBg,
                         hintText: 'Ceritakan apa yang sedang kamu rasakan...',
-                        hintStyle: const TextStyle(
-                          color: Colors.black38,
+                        hintStyle: TextStyle(
+                          color: hintColor,
                           fontSize: 13,
                         ),
                         contentPadding: const EdgeInsets.all(14),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFFE2E5EC)),
+                          borderSide: BorderSide(color: borderColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: primaryPurple,
                             width: 1.5,
                           ),

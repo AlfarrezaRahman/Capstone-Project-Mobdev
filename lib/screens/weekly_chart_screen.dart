@@ -134,26 +134,30 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF12131A) : const Color(0xFFF8F9FB);
+    final appBarBg = isDark ? const Color(0xFF1C1E29) : Colors.white;
+    final textPrimary = isDark ? Colors.white : Colors.black87;
     final topMood = _getMostFrequentMood();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: appBarBg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new,
-            color: Colors.black87,
+            color: textPrimary,
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Statistik Mingguan',
           style: TextStyle(
-            color: Colors.black87,
+            color: textPrimary,
             fontSize: 17,
             fontWeight: FontWeight.w700,
           ),
@@ -166,42 +170,49 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSummaryRow(topMood),
+                  _buildSummaryRow(topMood, isDark),
                   const SizedBox(height: 18),
-                  _buildChartCard(),
+                  _buildChartCard(isDark),
                   const SizedBox(height: 18),
-                  _buildMoodBreakdownCard(),
+                  _buildMoodBreakdownCard(isDark),
                 ],
               ),
             ),
     );
   }
 
-  Widget _buildSummaryRow(MoodType? topMood) {
+  Widget _buildSummaryRow(MoodType? topMood, bool isDark) {
+    final cardBg = isDark ? const Color(0xFF1C1E29) : Colors.white;
+    final borderColor =
+        isDark ? const Color(0xFF2B2E3D) : const Color(0xFFECEFF4);
+    final textPrimary = isDark ? Colors.white : Colors.black87;
+    final textSecondary = isDark ? Colors.white70 : Colors.black54;
+    final accentPurple = isDark ? const Color(0xFF8C7AE6) : _primaryPurple;
+
     return Row(
       children: [
         Expanded(
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFECEFF4)),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   '7 Hari Terakhir',
-                  style: TextStyle(fontSize: 12.5, color: Colors.black54),
+                  style: TextStyle(fontSize: 12.5, color: textSecondary),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '$_totalWeeklyEntries Catatan',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: _primaryPurple,
+                    color: accentPurple,
                   ),
                 ),
               ],
@@ -213,24 +224,24 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFECEFF4)),
+              border: Border.all(color: borderColor),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Mood Dominan',
-                  style: TextStyle(fontSize: 12.5, color: Colors.black54),
+                  style: TextStyle(fontSize: 12.5, color: textSecondary),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   topMood?.label ?? 'Belum ada',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: Colors.black87,
+                    color: textPrimary,
                   ),
                 ),
               ],
@@ -241,29 +252,41 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
     );
   }
 
-  Widget _buildChartCard() {
+  Widget _buildChartCard(bool isDark) {
+    final cardBg = isDark ? const Color(0xFF1C1E29) : Colors.white;
+    final borderColor =
+        isDark ? const Color(0xFF2B2E3D) : const Color(0xFFECEFF4);
+    final textPrimary = isDark ? Colors.white : Colors.black87;
+    final textSecondary = isDark ? Colors.white70 : Colors.black54;
+    final axisColor = isDark ? Colors.white60 : Colors.black54;
+    final gridColor =
+        isDark ? const Color(0xFF262938) : const Color(0xFFF0F2F6);
+    final backRodColor =
+        isDark ? const Color(0xFF252836) : const Color(0xFFF4F6FA);
+    final emptyBarColor = isDark ? const Color(0xFF2B2E3D) : _softPurple;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFECEFF4)),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Grafik Mood Mingguan',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: Colors.black87,
+              color: textPrimary,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Ketuk batang grafik untuk melihat detail perasaan harian',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(fontSize: 12, color: textSecondary),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -275,7 +298,7 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
                 minY: 0,
                 barTouchData: BarTouchData(
                   touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => const Color(0xFF1F2328),
+                    getTooltipColor: (_) => const Color(0xFF2A2D3D),
                     tooltipBorderRadius: BorderRadius.circular(8),
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       final item = _weeklyData[group.x];
@@ -321,9 +344,9 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
                           space: 6,
                           child: Text(
                             value.toInt().toString(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Colors.black45,
+                              color: axisColor,
                             ),
                           ),
                         );
@@ -345,10 +368,10 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
                           space: 6,
                           child: Text(
                             _dayNames[weekday - 1],
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Colors.black54,
+                              color: axisColor,
                             ),
                           ),
                         );
@@ -360,8 +383,8 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
                   show: true,
                   drawVerticalLine: false,
                   horizontalInterval: 1,
-                  getDrawingHorizontalLine: (_) => const FlLine(
-                    color: Color(0xFFF0F2F6),
+                  getDrawingHorizontalLine: (_) => FlLine(
+                    color: gridColor,
                     strokeWidth: 1,
                   ),
                 ),
@@ -370,7 +393,7 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
                   final item = _weeklyData[index];
                   final barColor = item.dominantMood != null
                       ? MoodStyle.colorFor(item.dominantMood!)
-                      : _softPurple;
+                      : emptyBarColor;
 
                   return BarChartGroupData(
                     x: index,
@@ -385,7 +408,7 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
                         backDrawRodData: BackgroundBarChartRodData(
                           show: true,
                           toY: 5,
-                          color: const Color(0xFFF4F6FA),
+                          color: backRodColor,
                         ),
                       ),
                     ],
@@ -399,24 +422,29 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
     );
   }
 
-  Widget _buildMoodBreakdownCard() {
+  Widget _buildMoodBreakdownCard(bool isDark) {
+    final cardBg = isDark ? const Color(0xFF1C1E29) : Colors.white;
+    final borderColor =
+        isDark ? const Color(0xFF2B2E3D) : const Color(0xFFECEFF4);
+    final textPrimary = isDark ? Colors.white : Colors.black87;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFECEFF4)),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Distribusi Perasaan',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: Colors.black87,
+              color: textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -432,7 +460,7 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.16),
+                  color: color.withValues(alpha: isDark ? 0.25 : 0.16),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -441,15 +469,15 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
                     Icon(
                       MoodStyle.iconFor(mood),
                       size: 16,
-                      color: const Color(0xFF1F2328),
+                      color: isDark ? color : const Color(0xFF1F2328),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '${mood.label}: $count',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: textPrimary,
                       ),
                     ),
                   ],
@@ -465,7 +493,7 @@ class _WeeklyChartScreenState extends State<WeeklyChartScreen> {
 
 class _DayMoodSummary {
   final DateTime date;
-  final     double averageScore;
+  final double averageScore;
   final MoodType? dominantMood;
   final int count;
 

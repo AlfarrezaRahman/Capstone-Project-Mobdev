@@ -240,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Halo, Zika 👋',
+                      'Halo, Alfarreza 👋',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -267,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 alignment: Alignment.center,
                 child: const Text(
-                  'Z',
+                  'A',
                   style: TextStyle(
                     color: _primaryPurple,
                     fontSize: 16,

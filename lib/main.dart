@@ -14,7 +14,7 @@ Future<void> main() async {
 class MyApp extends StatelessWidget {
   final bool hasSeenOnboarding;
 
-  const MyApp({super.key, required this.hasSeenOnboarding});
+  const MyApp({super.key, this.hasSeenOnboarding = false});
 
   @override
   Widget build(BuildContext context) {

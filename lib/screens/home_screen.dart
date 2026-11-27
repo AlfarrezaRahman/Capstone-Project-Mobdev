@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/mood_entry.dart';
 import '../services/mood_storage_service.dart';
+import '../services/theme_service.dart';
 import '../widgets/mood_style.dart';
 import 'add_edit_mood_screen.dart';
+import 'weekly_chart_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -167,23 +169,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF12131A) : const Color(0xFFF8F9FB);
+    final textPrimary = isDark ? Colors.white : Colors.black87;
+    final accentPurple = isDark ? const Color(0xFF8C7AE6) : _primaryPurple;
+
     final streak = _calculateStreak();
     final groupedEntries = _groupEntriesByDate();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: bgColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(streak),
+            _buildHeader(streak, isDark),
             Expanded(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _entries.isEmpty
-                      ? _buildEmptyState()
+                      ? _buildEmptyState(isDark)
                       : ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
                           children: groupedEntries.entries.map((group) {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 18),
@@ -192,17 +199,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   Text(
                                     group.key,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
-                                      color: Colors.black87,
+                                      color: textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 10),
                                   ...group.value.map(
                                     (entry) => Padding(
                                       padding: const EdgeInsets.only(bottom: 10),
-                                      child: _buildMoodCard(entry),
+                                      child: _buildMoodCard(entry, isDark),
                                     ),
                                   ),
                                 ],
@@ -216,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _openAddMood,
-        backgroundColor: _primaryPurple,
+        backgroundColor: accentPurple,
         foregroundColor: Colors.white,
         shape: const CircleBorder(),
         elevation: 3,
@@ -225,52 +232,101 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHeader(int streak) {
+  Widget _buildHeader(int streak, bool isDark) {
+    final surfaceColor = isDark ? const Color(0xFF1C1E29) : Colors.white;
+    final badgeBg = isDark ? const Color(0xFF28253E) : _softPurple;
+    final accentPurple = isDark ? const Color(0xFF8C7AE6) : _primaryPurple;
+    final textPrimary = isDark ? Colors.white : Colors.black87;
+    final textSecondary = isDark ? Colors.white70 : Colors.black54;
+
     return Container(
       width: double.infinity,
-      color: Colors.white,
+      color: surfaceColor,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Halo, Alfarreza 👋',
                       style: TextStyle(
-                        fontSize: 22,
+                        fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: Colors.black87,
+                        color: textPrimary,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'Bagaimana perasaanmu hari ini?',
                       style: TextStyle(
                         fontSize: 13.5,
-                        color: Colors.black54,
+                        color: textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
+              InkWell(
+                onTap: ThemeService.toggleTheme,
+                borderRadius: BorderRadius.circular(19),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                    color: accentPurple,
+                    size: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const WeeklyChartScreen(),
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(19),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.bar_chart_rounded,
+                    color: accentPurple,
+                    size: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               Container(
-                width: 42,
-                height: 42,
-                decoration: const BoxDecoration(
-                  color: _softPurple,
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: badgeBg,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Text(
+                child: Text(
                   'A',
                   style: TextStyle(
-                    color: _primaryPurple,
-                    fontSize: 16,
+                    color: accentPurple,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -281,13 +337,13 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
-              color: _softPurple,
+              color: badgeBg,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               '🔥 $streak hari berturut-turut mencatat mood',
-              style: const TextStyle(
-                color: _primaryPurple,
+              style: TextStyle(
+                color: accentPurple,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -298,7 +354,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(bool isDark) {
+    final badgeBg = isDark ? const Color(0xFF28253E) : _softPurple;
+    final accentPurple = isDark ? const Color(0xFF8C7AE6) : _primaryPurple;
+    final textPrimary = isDark ? Colors.white : Colors.black87;
+    final textSecondary = isDark ? Colors.white70 : Colors.black54;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -307,32 +368,32 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: _softPurple,
+              decoration: BoxDecoration(
+                color: badgeBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.mood,
                 size: 48,
-                color: _primaryPurple,
+                color: accentPurple,
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Belum ada catatan mood',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: Colors.black87,
+                color: textPrimary,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Tekan tombol + di kanan bawah untuk mulai mencatat perasaanmu hari ini.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.5,
-                color: Colors.black54,
+                color: textSecondary,
               ),
             ),
           ],
@@ -341,8 +402,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildMoodCard(MoodEntry entry) {
+  Widget _buildMoodCard(MoodEntry entry, bool isDark) {
     final moodColor = MoodStyle.colorFor(entry.moodType);
+    final cardBg = isDark ? const Color(0xFF1C1E29) : Colors.white;
+    final borderColor =
+        isDark ? const Color(0xFF2B2E3D) : const Color(0xFFECEFF4);
+    final textPrimary = isDark ? Colors.white : Colors.black87;
+    final textSecondary = isDark ? Colors.white70 : Colors.black54;
+    final iconMuted = isDark ? Colors.white54 : Colors.black45;
 
     return InkWell(
       onTap: () => _openEditMood(entry),
@@ -350,9 +417,9 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFECEFF4)),
+          border: Border.all(color: borderColor),
         ),
         child: Row(
           children: [
@@ -376,10 +443,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Text(
                     entry.moodType.label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black87,
+                      color: textPrimary,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -387,18 +454,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     _formatTimeAndNote(entry),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
-                      color: Colors.black54,
+                      color: textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
             PopupMenuButton<String>(
-              icon: const Icon(
+              icon: Icon(
                 Icons.more_vert,
-                color: Colors.black45,
+                color: iconMuted,
                 size: 20,
               ),
               onSelected: (value) {
